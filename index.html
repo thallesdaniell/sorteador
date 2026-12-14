@@ -2,50 +2,66 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sorteador</title>
   <meta name="description" content="Sorteie nomes de uma lista ou números de 1 até um limite, sem repetir vencedor.">
+  <meta name="theme-color" content="#eef1f8">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffcb3d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="pagina">
     <header class="topo">
-      <h1>Sorteador</h1>
+      <h1 translate="no">Sorteador</h1>
       <p class="sub">Sorteie nomes de uma lista ou números, sem repetir vencedor.</p>
     </header>
 
-    <div class="modos" role="tablist" aria-label="O que sortear">
-      <button type="button" role="tab" id="aba-lista" aria-controls="painel-lista" aria-selected="true">Lista de nomes</button>
-      <button type="button" role="tab" id="aba-numero" aria-controls="painel-numero" aria-selected="false" tabindex="-1">Números</button>
-    </div>
-
-    <form id="painel-lista" class="painel" role="tabpanel" aria-labelledby="aba-lista" novalidate>
-      <label for="lista">Itens do sorteio, um por linha</label>
-      <textarea id="lista" rows="7" spellcheck="false" placeholder="Ex.: Ana&#10;Bruno&#10;Carla"></textarea>
-      <div class="contagem" id="contagem-lista" aria-live="polite">
-        <p id="total-lista">Nenhum item ainda.</p>
-        <p class="aviso" id="aviso-lista" hidden></p>
+    <div class="controles">
+      <div class="modos" role="tablist" aria-label="O que sortear">
+        <button type="button" role="tab" id="aba-lista" aria-controls="painel-lista" aria-selected="true">Lista de nomes</button>
+        <button type="button" role="tab" id="aba-numero" aria-controls="painel-numero" aria-selected="false" tabindex="-1">Números</button>
       </div>
 
-      <label for="qtd-lista">Quantos vencedores</label>
-      <input id="qtd-lista" class="qtd" type="number" inputmode="numeric" min="1" max="5" step="1" value="1">
+      <form id="painel-lista" class="painel" role="tabpanel" aria-labelledby="aba-lista" novalidate>
+        <label for="lista">Itens do sorteio, um por linha</label>
+        <textarea id="lista" name="lista" rows="7" spellcheck="false" autocomplete="off" placeholder="Ex.: Ana&#10;Bruno&#10;Carla…"></textarea>
+        <div class="contagem" id="contagem-lista" aria-live="polite">
+          <p id="total-lista">Nenhum item ainda.</p>
+          <p class="aviso" id="aviso-lista" hidden></p>
+        </div>
 
-      <button type="submit" class="sortear">Sortear</button>
-    </form>
+        <label for="qtd-lista">Quantos vencedores</label>
+        <div class="passo">
+          <button type="button" class="passo-btn" data-alvo="qtd-lista" data-passo="-1" aria-label="Um vencedor a menos"><span aria-hidden="true">−</span></button>
+          <input id="qtd-lista" name="qtd-lista" class="qtd" type="number" inputmode="numeric" autocomplete="off" min="1" max="5" step="1" value="1">
+          <button type="button" class="passo-btn" data-alvo="qtd-lista" data-passo="1" aria-label="Um vencedor a mais"><span aria-hidden="true">+</span></button>
+        </div>
 
-    <form id="painel-numero" class="painel" role="tabpanel" aria-labelledby="aba-numero" novalidate hidden>
-      <label for="limite">Sortear de 1 até</label>
-      <input id="limite" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="dica-limite" value="100">
-      <p class="dica" id="dica-limite">Até 1000 (pode escrever 1000 ou 1.000).</p>
+        <div class="acao">
+          <button type="submit" class="sortear">Sortear</button>
+        </div>
+      </form>
 
-      <label for="qtd-numero">Quantos números</label>
-      <input id="qtd-numero" class="qtd" type="number" inputmode="numeric" min="1" max="5" step="1" value="1">
+      <form id="painel-numero" class="painel" role="tabpanel" aria-labelledby="aba-numero" novalidate hidden>
+        <label for="limite">Sortear de 1 até</label>
+        <input id="limite" name="limite" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="dica-limite" value="100">
+        <p class="dica" id="dica-limite">Até 1000 (pode escrever 1000 ou 1.000).</p>
 
-      <button type="submit" class="sortear">Sortear</button>
-    </form>
+        <label for="qtd-numero">Quantos números</label>
+        <div class="passo">
+          <button type="button" class="passo-btn" data-alvo="qtd-numero" data-passo="-1" aria-label="Um número a menos"><span aria-hidden="true">−</span></button>
+          <input id="qtd-numero" name="qtd-numero" class="qtd" type="number" inputmode="numeric" autocomplete="off" min="1" max="5" step="1" value="1">
+          <button type="button" class="passo-btn" data-alvo="qtd-numero" data-passo="1" aria-label="Um número a mais"><span aria-hidden="true">+</span></button>
+        </div>
 
-    <section class="resultado" id="resultado" aria-live="polite" aria-atomic="true">
+        <div class="acao">
+          <button type="submit" class="sortear">Sortear</button>
+        </div>
+      </form>
+    </div>
+
+    <section class="resultado" id="resultado" aria-live="polite" aria-atomic="true" aria-label="Resultado">
       <p class="vazio">O resultado aparece aqui.</p>
     </section>
   </main>

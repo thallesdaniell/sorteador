@@ -10,6 +10,8 @@ Na lista, cada linha é um item: linhas em branco são ignoradas e os espaços n
 
 No sorteio de números, o máximo aceita ponto como separador de milhar: `1.000` vale como mil. Valores como `1.5` ou `10,5` são recusados com uma mensagem explicando que o número precisa ser inteiro.
 
+No celular, o resultado fica no topo e o botão Sortear fica preso na base da tela, ao alcance do polegar; a quantidade tem botões − e + de 48px. No computador, os controles ficam à esquerda e o resultado em destaque à direita. Erros de validação aparecem no lugar do resultado e o campo com problema fica marcado em vermelho. A aba de números tem endereço próprio (`#numeros`). Sem fontes externas: usa a fonte do sistema.
+
 Site publicado: https://thallesdaniell.github.io/sorteador/
 
 ## Abrir localmente
@@ -31,7 +33,7 @@ Precisa de Node 18 ou mais novo. Não há dependências.
 node --test
 ```
 
-Os testes (`tests/sorteio.test.js`) cobrem: sem repetição em muitas rodadas, remoção de linhas repetidas (sem diferenciar maiúsculas) e o aviso correspondente, o máximo com separador de milhar (`1.000`), resultados dentro dos limites, todas as mensagens de erro, limpeza das linhas da lista, o descarte do rejection sampling e testes estatísticos de distribuição (qui-quadrado, com limiar de p < 0,00001).
+Os testes de lógica (`tests/sorteio.test.js`) cobrem: sem repetição em muitas rodadas, remoção de linhas repetidas (sem diferenciar maiúsculas) e o aviso correspondente, o máximo com separador de milhar (`1.000`), resultados dentro dos limites, todas as mensagens de erro, limpeza das linhas da lista, o descarte do rejection sampling e testes estatísticos de distribuição (qui-quadrado, com limiar de p < 0,00001). O `tests/pagina.test.js` confere o contrato da página: os ids e classes que `app.js` e o teste ponta a ponta do QA usam, rótulos dos campos, foco visível e `prefers-reduced-motion`.
 
 ## Atualizar o site
 

@@ -8,10 +8,12 @@
     'aba-lista': document.getElementById('painel-lista'),
     'aba-numero': document.getElementById('painel-numero')
   };
+  var hashDaAba = { 'aba-lista': '', 'aba-numero': '#numeros' };
   var lista = document.getElementById('lista');
   var totalLista = document.getElementById('total-lista');
   var avisoLista = document.getElementById('aviso-lista');
   var resultado = document.getElementById('resultado');
+  var formatar = new Intl.NumberFormat('pt-BR');
 
   // Campo numérico com texto que o navegador não entende (ex.: "abc" no
   // Firefox) devolve value === ''. Nesse caso mandamos um valor inválido
@@ -25,15 +27,45 @@
     resultado.innerHTML = '<p class="vazio">O resultado aparece aqui.</p>';
   }
 
+  /*
+   * O erro aparece no lugar do resultado (onde o olho já está depois de
+   * apertar Sortear). O campo com problema fica marcado, aponta para a
+   * mensagem e, com mouse/teclado, recebe o foco. No toque o foco não muda,
+   * para o teclado virtual não cobrir a mensagem.
+   */
+  function limparErro(campo) {
+    campo.removeAttribute('aria-invalid');
+    var desc = (campo.getAttribute('aria-describedby') || '').split(' ').filter(function (id) {
+      return id && id !== 'mensagem-erro';
+    });
+    if (desc.length) campo.setAttribute('aria-describedby', desc.join(' '));
+    else campo.removeAttribute('aria-describedby');
+  }
+
   function mostrarErro(msg, campo) {
     resultado.className = 'resultado erro';
     resultado.innerHTML = '';
     var p = document.createElement('p');
     p.className = 'mensagem-erro';
+    p.id = 'mensagem-erro';
     p.setAttribute('role', 'alert');
     p.textContent = msg;
     resultado.appendChild(p);
-    if (campo) campo.setAttribute('aria-invalid', 'true');
+    if (!campo) return;
+    campo.setAttribute('aria-invalid', 'true');
+    var desc = campo.getAttribute('aria-describedby');
+    campo.setAttribute('aria-describedby', desc ? desc + ' mensagem-erro' : 'mensagem-erro');
+    if (window.matchMedia('(pointer: fine)').matches) campo.focus({ preventScroll: true });
+    garantirVisivel();
+  }
+
+  // Garante o resultado na tela (no celular ele pode ter saído dela).
+  function garantirVisivel() {
+    var caixa = resultado.getBoundingClientRect();
+    if (caixa.top < 0 || caixa.bottom > window.innerHeight) {
+      var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      resultado.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+    }
   }
 
   function mostrarVencedores(itens, tipo, aviso) {
@@ -59,6 +91,7 @@
       var v = document.createElement('span');
       v.className = 'valor';
       v.textContent = String(item);
+      if (typeof item === 'number' && item >= 1000) v.classList.add('longo');
       li.appendChild(v);
       ol.appendChild(li);
     });
@@ -71,17 +104,11 @@
       resultado.appendChild(nota);
     }
 
-    // Leva o resultado para a tela em celulares, onde ele fica abaixo do botão.
-    if (resultado.getBoundingClientRect().bottom > window.innerHeight) {
-      var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      resultado.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'nearest' });
-    }
+    garantirVisivel();
   }
 
   function limparInvalidos(form) {
-    Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), function (el) {
-      el.removeAttribute('aria-invalid');
-    });
+    Array.prototype.forEach.call(form.querySelectorAll('[aria-invalid]'), limparErro);
   }
 
   function campoDoErro(msg, campos) {
@@ -95,7 +122,7 @@
     var a = S.analisarLista(lista.value);
     var n = a.itens.length;
     totalLista.textContent = n === 0 ? 'Nenhum item ainda.'
-      : (n === 1 ? '1 item' : n + ' itens') + (a.aviso ? ' diferentes.' : '.');
+      : (n === 1 ? '1 item' : formatar.format(n) + ' itens') + (a.aviso ? ' diferentes.' : '.');
     avisoLista.textContent = a.aviso ? a.aviso + '.' : '';
     avisoLista.hidden = !a.aviso;
   }
@@ -108,6 +135,9 @@
       paineis[a.id].hidden = !ativa;
     });
     if (focar) aba.focus();
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search + hashDaAba[aba.id]);
+    }
     limparResultado();
   }
 
@@ -118,6 +148,25 @@
         e.preventDefault();
         selecionarAba(abas[(i + 1) % abas.length], true);
       }
+    });
+  });
+
+  // Botões − e + da quantidade (de 1 a 5).
+  Array.prototype.forEach.call(document.querySelectorAll('.passo-btn'), function (btn) {
+    btn.addEventListener('click', function () {
+      var campo = document.getElementById(btn.getAttribute('data-alvo'));
+      var atual = parseInt(campo.value, 10);
+      if (!Number.isFinite(atual)) atual = 1;
+      var novo = Math.min(5, Math.max(1, atual + Number(btn.getAttribute('data-passo'))));
+      campo.value = String(novo);
+      limparErro(campo);
+    });
+  });
+
+  // Ao corrigir um campo, a mensagem de erro dele some.
+  Array.prototype.forEach.call(document.querySelectorAll('textarea, input'), function (campo) {
+    campo.addEventListener('input', function () {
+      if (campo.getAttribute('aria-invalid') === 'true') limparErro(campo);
     });
   });
 
@@ -144,5 +193,6 @@
     mostrarVencedores(r.resultado, 'numeros');
   });
 
+  if (location.hash === '#numeros') selecionarAba(abas[1], false);
   atualizarContagem();
 })();
