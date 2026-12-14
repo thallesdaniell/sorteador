@@ -30,6 +30,11 @@
     limiteNaoInteiro: 'O número máximo precisa ser um número inteiro de 1 a 1000, como 100, 1000 ou 1.000. ' +
       'Valores com casas decimais, como 1.5 ou 10,5, não valem.',
     limiteForaDaFaixa: 'O número máximo precisa estar entre 1 e 1000.',
+    limiteZeroComPonto: function (texto) {
+      return '“' + texto + '” parece um número decimal, não um inteiro. ' +
+        'O ponto só vale como separador de milhar, como em 1.000. ' +
+        'Escreva o número sem o zero e sem o ponto, por exemplo 500.';
+    },
     qtdVazia: 'Informe quantos sortear (de 1 a 5).',
     qtdInvalida: 'A quantidade precisa ser um número inteiro de 1 a 5.',
     qtdMaiorQueLista: function (qtd, total, repetidos) {
@@ -179,6 +184,9 @@
     }
     var s = String(entrada).trim();
     if (s === '') return { vazio: true };
+    // "0.500" ou "00.100": zero na frente do ponto lê como decimal (meio),
+    // não como milhar. Não vira 500 calado: é recusado com aviso próprio.
+    if (/^[+-]?0+\.\d+$/.test(s)) return { invalido: true, zeroComPonto: true, texto: s };
     // Aceita ponto como separador de milhar ("1.000", "12.345"), só em grupos
     // de três dígitos. "1.5" e "10.5" são ambíguos (parecem decimais) e
     // continuam inválidos, assim como vírgula, letras e notação científica.
@@ -231,6 +239,7 @@
   function sortearNumeros(limite, quantidade, fonte) {
     var l = lerInteiro(limite);
     if (l.vazio) return falha(MENSAGENS.limiteVazio);
+    if (l.zeroComPonto) return falha(MENSAGENS.limiteZeroComPonto(l.texto));
     if (l.invalido) return falha(MENSAGENS.limiteNaoInteiro);
     if (l.valor < LIMITE_MIN || l.valor > LIMITE_MAX) return falha(MENSAGENS.limiteForaDaFaixa);
     var q = validarQuantidade(quantidade);
@@ -240,6 +249,11 @@
       return i + 1;
     });
     return { ok: true, resultado: escolhidos, total: l.valor };
+  }
+
+  /* Aba que o endereço pede: #numeros abre a de números; o resto, a lista. */
+  function abaDoHash(hash) {
+    return String(hash || '').toLowerCase() === '#numeros' ? 'aba-numero' : 'aba-lista';
   }
 
   return {
@@ -254,6 +268,7 @@
     chaveDeComparacao: chaveDeComparacao,
     analisarLista: analisarLista,
     sortearDaLista: sortearDaLista,
-    sortearNumeros: sortearNumeros
+    sortearNumeros: sortearNumeros,
+    abaDoHash: abaDoHash
   };
 });

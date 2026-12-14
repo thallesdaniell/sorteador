@@ -1,37 +1,60 @@
 /*
- * Sorteador. O palco do sorteio (roxo-noite com bolas verdes) é o único
- * elemento ousado; o resto é papel lavanda e tinta roxa, quieto.
- * Fonte do sistema (nada para baixar). Tudo sai das variáveis abaixo.
+ * Sorteador em bento: cartões menta grandes e arredondados, um cartão
+ * azul meia-noite para o resultado, coral só no que importa (o botão
+ * Sortear e quem ganhou). Tudo sai das variáveis abaixo.
  */
+
+/* Outfit (SIL OFL 1.1, fontes/OFL.txt): geométrica, só nos títulos e
+   números. Subset latino, pesos 700 a 900, servido pelo próprio site. */
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("fontes/outfit-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  /* Paleta: roxo dominante, verde só como destaque. Razões medidas (WCAG). */
-  --cor-fundo: #f6f4fb;            /* papel lavanda */
+  /* Paleta 60/30/10, tirada da referência. Razões de contraste medidas
+     (WCAG 2.1) e conferidas em tests/pagina.test.js. */
+  --cor-menta: #cfe8e1;            /* 60%: cartões (amostrado da referência) */
+  --cor-meia-noite: #002742;       /* 30%: texto e cartão escuro (amostrado) */
+  --cor-coral: #fd6e6e;            /* 10%: Sortear, vencedores */
+
+  --cor-fundo: #eef6f3;            /* página: menta mais clara */
+  --cor-cartao: var(--cor-menta);
   --cor-superficie: #ffffff;       /* campos */
-  --cor-texto: #1e1535;            /* 15,9:1 sobre fundo; 17,3:1 sobre branco */
-  --cor-texto-suave: #584c75;      /* 7,1:1 sobre fundo; 6,1:1 sobre --cor-trilho */
-  --cor-borda: #8577ad;            /* 4,0:1 sobre branco (contorno de controle) */
-  --cor-borda-forte: #584c75;      /* hover dos campos */
-  --cor-trilho: #e6e1f3;           /* fundo das abas */
-  --cor-primaria: #6230d4;         /* botão; branco sobre ela 7,3:1 */
-  --cor-primaria-hover: #4e1fb3;   /* 9,7:1 */
-  --cor-primaria-ativa: #3d1691;
-  --cor-primaria-suave: #ece6fb;   /* hover dos botões − e + */
-  --cor-palco: #24124d;            /* fundo do resultado; branco 16,6:1 */
-  --cor-palco-texto: #ffffff;
-  --cor-palco-suave: #c9bdf0;      /* 9,5:1 sobre --cor-palco */
-  --cor-destaque: #3ddc84;         /* bolas e marca dos nomes; 9,3:1 sobre o palco */
-  --cor-destaque-claro: #b9f5d3;
-  --cor-destaque-escuro: #1f9d5a;
-  --cor-placeholder: #6b6390;      /* 5,5:1 sobre branco */
+  --cor-texto: var(--cor-meia-noite);      /* 11,9:1 sobre a menta; 14,0:1 sobre o fundo */
+  --cor-texto-suave: #3d5b6c;      /* 5,6:1 sobre a menta; 6,3:1 sobre o trilho */
+  --cor-borda: #4a6878;            /* 5,9:1 sobre branco; 4,6:1 sobre a menta */
+  --cor-trilho: #e6f3ee;           /* fundo das abas */
+  --cor-placeholder: #557483;      /* 5,0:1 sobre branco */
+
+  /* Botão Sortear: branco sobre coral dá só 2,75:1, então o texto é meia-noite (5,6:1). */
+  --cor-primaria: var(--cor-coral);
+  --cor-primaria-texto: var(--cor-meia-noite);
+  --cor-primaria-hover: #f45c5c;   /* meia-noite sobre ela 4,8:1 */
+  --cor-primaria-sombra: #c94a4f;
+
+  /* Cartão do resultado */
+  --cor-palco: var(--cor-meia-noite);
+  --cor-palco-texto: var(--cor-menta);     /* 11,9:1 */
+  --cor-palco-suave: #8fb3b4;      /* 6,8:1 sobre o palco */
+  --cor-destaque: var(--cor-coral);        /* vencedores: 5,6:1 sobre o palco */
+
   --cor-erro: #b42318;             /* 5,75:1 sobre --cor-erro-fundo */
   --cor-erro-fundo: #fdecea;
   --cor-aviso: #7a4a00;            /* 6,8:1 sobre --cor-aviso-fundo */
   --cor-aviso-fundo: #fff4d6;
-  --cor-foco: var(--cor-primaria); /* anel de 3px, 6,7:1 sobre o fundo */
+  --cor-foco: var(--cor-meia-noite);       /* anel de 3px: 11,9:1 sobre a menta */
+  --cor-foco-palco: var(--cor-menta);      /* anel dentro do cartão escuro */
 
-  /* Tipografia: uma família (a do sistema) e a escala clássica
-     14/16/18/21/24/36/48/60/72 px de "The Elements of Typographic Style". */
-  --fonte: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  /* Tipografia: Outfit nos títulos e números, fonte do sistema no corpo.
+     Escala clássica 14/16/18/21/24/36/48/60/72 px. */
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-titulo: "Outfit", "Avenir Next", Avenir, "Century Gothic", var(--fonte);
+  --tipo-12: 0.75rem;
   --tipo-14: 0.875rem;
   --tipo-16: 1rem;
   --tipo-18: 1.125rem;
@@ -44,8 +67,10 @@
   --peso-normal: 400;
   --peso-medio: 600;
   --peso-forte: 800;
+  --peso-titulo: 800;
   --entrelinha: 1.5;
-  --entrelinha-justa: 1.1;
+  --entrelinha-justa: 1.05;
+  --rotulo-espaco: 0.14em;         /* caixa alta espaçada dos rótulos */
 
   /* Espaços: base de 4px. */
   --esp-1: 0.25rem;
@@ -56,11 +81,13 @@
   --esp-6: 2rem;
   --esp-7: 3rem;
   --esp-8: 4rem;
+  --vao: var(--esp-3);             /* espaço entre cartões */
 
-  --raio-1: 12px;   /* campos e botões pequenos */
-  --raio-2: 16px;   /* trilho das abas */
-  --raio-3: 24px;   /* palco */
+  --raio-1: 12px;   /* campos, chips */
+  --raio-2: 18px;   /* trilho das abas */
+  --raio-3: 28px;   /* cartões */
   --alvo: 48px;     /* alvo de toque mínimo usado (>= 44px) */
+  --barra: 5.75rem; /* altura da barra fixa do Sortear no celular */
   --rapido: 120ms;
 
   font-family: var(--fonte);
@@ -70,8 +97,8 @@
   line-height: var(--entrelinha);
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: rgba(98, 48, 212, 0.15);
-  scroll-padding-bottom: 6.5rem; /* o botão fixo não cobre o campo focado */
+  -webkit-tap-highlight-color: rgba(0, 39, 66, 0.12);
+  scroll-padding-bottom: var(--barra); /* a barra fixa não cobre o campo focado */
 }
 
 * { box-sizing: border-box; }
@@ -80,36 +107,68 @@ body { margin: 0; }
 
 button, input, textarea { touch-action: manipulation; }
 
-/* Celular: título, palco, controles; o botão Sortear fica preso embaixo. */
+/* Celular: cartões empilhados na ordem do uso (marca, controles, resultado). */
 .pagina {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  gap: var(--vao);
   max-width: 34rem;
   margin: 0 auto;
-  padding: max(var(--esp-5), env(safe-area-inset-top)) max(var(--esp-4), env(safe-area-inset-right)) 0 max(var(--esp-4), env(safe-area-inset-left));
+  padding: max(var(--esp-3), env(safe-area-inset-top)) max(var(--esp-3), env(safe-area-inset-right)) max(var(--esp-5), env(safe-area-inset-bottom)) max(var(--esp-3), env(safe-area-inset-left));
 }
 
-.topo { order: 1; }
-.resultado { order: 2; }
-.controles { order: 3; }
+/* O resultado é um cartão também; a classe dele é trocada pelo app.js. */
+.cartao,
+.resultado {
+  min-width: 0;
+  border-radius: var(--raio-3);
+  background: var(--cor-cartao);
+  padding: var(--esp-5) var(--esp-4);
+}
 
-.topo h1 {
-  margin: 0;
-  font-size: var(--tipo-36);
-  line-height: var(--entrelinha-justa);
+/* Rótulos pequenos em caixa alta espaçada */
+label,
+.rotulo,
+.resultado h2 {
+  display: block;
+  margin: 0 0 var(--esp-2);
+  font-size: var(--tipo-12);
   font-weight: var(--peso-forte);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--rotulo-espaco);
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+/* Marca */
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding-block: var(--esp-4);
+}
+
+.logo { flex: none; width: 2.75rem; height: 2.75rem; color: var(--cor-meia-noite); }
+.logo-bola { fill: var(--cor-coral); }
+
+.marca h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--tipo-36);
+  font-weight: var(--peso-titulo);
+  line-height: var(--entrelinha-justa);
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .sub {
-  margin: var(--esp-1) 0 var(--esp-4);
-  font-size: var(--tipo-16);
+  margin: var(--esp-1) 0 0;
+  font-size: var(--tipo-12);
+  font-weight: var(--peso-forte);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   color: var(--cor-texto-suave);
-  text-wrap: pretty;
 }
 
-/* Alternância entre os dois modos */
+/* Abas: trilho claro, aba ativa em meia-noite */
 .modos {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -125,7 +184,7 @@ button, input, textarea { touch-action: manipulation; }
   font-weight: var(--peso-medio);
   padding: var(--esp-2);
   border: 0;
-  border-radius: var(--raio-1);
+  border-radius: 14px;
   background: transparent;
   color: var(--cor-texto-suave);
   cursor: pointer;
@@ -133,27 +192,20 @@ button, input, textarea { touch-action: manipulation; }
   transition: background-color var(--rapido) ease, color var(--rapido) ease;
 }
 
-.modos button:hover { color: var(--cor-texto); background: rgba(255, 255, 255, 0.6); }
+.modos button:hover { color: var(--cor-texto); background: var(--cor-superficie); }
 
 .modos button[aria-selected="true"] {
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
-  box-shadow: inset 0 0 0 1px var(--cor-borda);
+  background: var(--cor-meia-noite);
+  color: var(--cor-menta);
 }
 
 .painel {
   display: flex;
   flex-direction: column;
-  padding: var(--esp-5) 0 0;
+  padding-top: var(--esp-5);
 }
 
 .painel[hidden] { display: none; }
-
-label {
-  font-size: var(--tipo-16);
-  font-weight: var(--peso-medio);
-  margin-bottom: var(--esp-2);
-}
 
 textarea,
 input {
@@ -176,15 +228,15 @@ input::placeholder {
   opacity: 1; /* Firefox aplica opacidade própria */
 }
 
-textarea { resize: vertical; min-height: 9rem; line-height: 1.45; }
+textarea { resize: vertical; min-height: 8rem; line-height: 1.45; }
 
 input { max-width: 9rem; font-variant-numeric: tabular-nums; }
 
-textarea:hover, input:hover { border-color: var(--cor-borda-forte); }
+textarea:hover, input:hover { border-color: var(--cor-texto); }
 
-/* Foco: anel de 3px na cor primária; nos campos a borda também escurece. */
+/* Foco: anel de 3px em meia-noite; nos campos a borda também escurece. */
 :focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
-textarea:focus, input:focus { outline: 3px solid var(--cor-foco); outline-offset: 1px; border-color: var(--cor-primaria); }
+textarea:focus, input:focus { outline: 3px solid var(--cor-foco); outline-offset: 1px; border-color: var(--cor-texto); }
 
 [aria-invalid="true"],
 [aria-invalid="true"]:hover { border-color: var(--cor-erro); background: var(--cor-erro-fundo); }
@@ -203,27 +255,31 @@ textarea:focus, input:focus { outline: 3px solid var(--cor-foco); outline-offset
   border-radius: var(--raio-1);
   background: var(--cor-aviso-fundo);
   color: var(--cor-aviso);
-  font-size: var(--tipo-16);
+  font-size: var(--tipo-14);
   font-weight: var(--peso-medio);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .aviso[hidden] { display: none; }
 
-.contagem .aviso { margin-top: var(--esp-2); }
+/* Fica acima da barra fixa quando o app.js o traz para a tela. */
+.contagem .aviso { margin-top: var(--esp-2); scroll-margin: var(--esp-3) 0 calc(var(--barra) + var(--esp-3)); }
 
 /* Quantidade: − [ n ] + com alvos de 48px */
 .passo {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: var(--esp-2);
 }
 
 .passo .qtd {
   width: 4.5rem;
   text-align: center;
-  font-weight: var(--peso-forte);
-  font-size: var(--tipo-21);
+  font-family: var(--fonte-titulo);
+  font-weight: var(--peso-titulo);
+  font-size: var(--tipo-24);
+  padding-block: 0;
   -moz-appearance: textfield;
   appearance: textfield;
 }
@@ -237,77 +293,77 @@ textarea:focus, input:focus { outline: 3px solid var(--cor-foco); outline-offset
   font-weight: var(--peso-forte);
   line-height: 1;
   width: var(--alvo);
-  min-height: var(--alvo);
-  border: 2px solid var(--cor-borda);
-  border-radius: var(--raio-1);
+  height: var(--alvo);
+  border: 2px solid var(--cor-meia-noite);
+  border-radius: 50%;
   background: var(--cor-superficie);
-  color: var(--cor-primaria);
+  color: var(--cor-meia-noite);
   cursor: pointer;
-  transition: background-color var(--rapido) ease, border-color var(--rapido) ease;
+  transition: background-color var(--rapido) ease, color var(--rapido) ease;
 }
 
-.passo-btn:hover { border-color: var(--cor-primaria); background: var(--cor-primaria-suave); }
-.passo-btn:active { background: #ddd2f8; }
+.passo-btn.mais { background: var(--cor-meia-noite); color: var(--cor-menta); }
+.passo-btn:hover { background: var(--cor-trilho); }
+.passo-btn.mais:hover { background: #0d3a5c; }
 
-/* Botão Sortear: preso à base da tela no celular, ao alcance do polegar. */
+/* Botão Sortear: largo, arredondado, coral. No celular fica preso na base
+   da tela, ao alcance do polegar. */
 .acao {
   position: sticky;
   bottom: 0;
   z-index: 1;
-  margin: var(--esp-5) calc(-1 * var(--esp-4)) 0;
+  margin: var(--esp-5) calc(-1 * var(--esp-4)) calc(-1 * var(--esp-5));
   padding: var(--esp-3) var(--esp-4) max(var(--esp-4), env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, rgba(246, 244, 251, 0), var(--cor-fundo) var(--esp-3));
+  border-radius: 0 0 var(--raio-3) var(--raio-3);
+  background: linear-gradient(to bottom, rgba(207, 232, 225, 0), var(--cor-cartao) var(--esp-3));
 }
 
 .sortear {
   display: block;
   width: 100%;
-  font: inherit;
-  font-size: var(--tipo-21);
-  font-weight: var(--peso-forte);
-  color: #fff;
+  font-family: var(--fonte-titulo);
+  font-size: var(--tipo-24);
+  font-weight: var(--peso-titulo);
+  letter-spacing: -0.01em;
+  color: var(--cor-primaria-texto);
   background: var(--cor-primaria);
   border: 0;
   border-radius: 999px;
   padding: var(--esp-3) var(--esp-5);
   min-height: 60px;
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--cor-primaria-ativa);
+  box-shadow: 0 4px 0 var(--cor-primaria-sombra);
   transition: transform 80ms ease, box-shadow 80ms ease, background-color var(--rapido) ease;
 }
 
 .sortear:hover { background: var(--cor-primaria-hover); }
-.sortear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cor-primaria-ativa); }
-.sortear:focus-visible { outline-offset: 3px; }
+.sortear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cor-primaria-sombra); }
+.sortear:focus-visible { outline-offset: 4px; }
 
 /* Desabilitado: apagado, sem hover nem sombra, cursor de bloqueio. */
 button:disabled,
 button:disabled:hover,
-button:disabled:active {
-  opacity: 0.45;
+button:disabled:active,
+.passo-btn.mais:disabled {
+  opacity: 0.4;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
   background: var(--cor-superficie);
-  border-color: var(--cor-borda);
+  color: var(--cor-meia-noite);
+  border-color: var(--cor-meia-noite);
 }
 
-.sortear:disabled,
-.sortear:disabled:hover { background: var(--cor-primaria); }
-
-/* Palco do resultado */
+/* Cartão do resultado: azul meia-noite */
 .resultado {
   position: relative;
-  margin: 0 0 var(--esp-5);
-  min-height: 9.5rem;
-  border-radius: var(--raio-3);
-  padding: var(--esp-5);
+  min-height: 10rem;
   color: var(--cor-palco-texto);
-  background:
-    radial-gradient(120% 80% at 50% 0%, #3a1f73 0%, rgba(58, 31, 115, 0) 70%),
-    var(--cor-palco);
-  scroll-margin: var(--esp-4);
+  background: var(--cor-palco);
+  scroll-margin: var(--esp-3);
 }
+
+.resultado :focus-visible { outline-color: var(--cor-foco-palco); }
 
 .resultado .vazio {
   margin: 0;
@@ -319,111 +375,86 @@ button:disabled:active {
   font-weight: var(--peso-medio);
 }
 
-/* Três bolas apagadas esperando o sorteio */
+/* Três linhas apagadas esperando o sorteio: chip de posição e nome. */
 .resultado .vazio::before {
   content: "";
   position: absolute;
   top: var(--esp-5);
-  left: var(--esp-5);
-  width: 11rem;
-  height: 3.5rem;
+  left: var(--esp-4);
+  right: var(--esp-4);
+  height: 5rem;
   background:
-    radial-gradient(circle at 1.75rem 1.75rem, rgba(61, 220, 132, 0.9) 0 1.6rem, transparent 1.65rem),
-    radial-gradient(circle at 5.5rem 1.75rem, rgba(61, 220, 132, 0.45) 0 1.6rem, transparent 1.65rem),
-    radial-gradient(circle at 9.25rem 1.75rem, rgba(61, 220, 132, 0.2) 0 1.6rem, transparent 1.65rem);
+    linear-gradient(rgba(207, 232, 225, 0.22), rgba(207, 232, 225, 0.22)) 0 0 / 2.25rem 1.25rem no-repeat,
+    linear-gradient(rgba(207, 232, 225, 0.14), rgba(207, 232, 225, 0.14)) 3rem 0.25rem / 60% 0.75rem no-repeat,
+    linear-gradient(rgba(207, 232, 225, 0.16), rgba(207, 232, 225, 0.16)) 0 1.875rem / 2.25rem 1.25rem no-repeat,
+    linear-gradient(rgba(207, 232, 225, 0.1), rgba(207, 232, 225, 0.1)) 3rem 2.125rem / 45% 0.75rem no-repeat,
+    linear-gradient(rgba(207, 232, 225, 0.1), rgba(207, 232, 225, 0.1)) 0 3.75rem / 2.25rem 1.25rem no-repeat,
+    linear-gradient(rgba(207, 232, 225, 0.06), rgba(207, 232, 225, 0.06)) 3rem 4rem / 52% 0.75rem no-repeat;
+  border-radius: 6px;
 }
 
-.resultado h2 {
-  margin: 0 0 var(--esp-4);
-  font-size: var(--tipo-16);
-  font-weight: var(--peso-medio);
-  color: var(--cor-palco-suave);
-}
+.resultado h2 { color: var(--cor-palco-suave); margin-bottom: var(--esp-4); }
 
+/* Vencedores em linhas, com chip de posição */
 .vencedores {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-4);
+  display: grid;
+  gap: var(--esp-2);
 }
 
 .vencedores li {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--esp-1);
+  gap: var(--esp-3);
   min-width: 0;
-  animation: cair 420ms cubic-bezier(.2, 1.4, .4, 1) both;
-  animation-delay: calc(var(--i) * 110ms);
+  padding: var(--esp-2) var(--esp-3) var(--esp-2) var(--esp-2);
+  border-radius: 16px;
+  background: rgba(207, 232, 225, 0.08);
+  animation: entrar 360ms cubic-bezier(.2, 1.2, .4, 1) both;
+  animation-delay: calc(var(--i) * 90ms);
 }
 
 .pos {
-  font-size: var(--tipo-14);
-  font-weight: var(--peso-forte);
-  color: var(--cor-palco-suave);
+  flex: none;
+  min-width: 2.75rem;
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: 10px;
+  background: var(--cor-menta);
+  color: var(--cor-meia-noite);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tipo-16);
+  font-weight: var(--peso-titulo);
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-/* Números viram bolas de sorteio */
-.numeros .valor {
-  display: grid;
-  place-items: center;
-  width: 5rem;
-  height: 5rem;
-  border-radius: 50%;
-  color: var(--cor-texto);
-  background: radial-gradient(circle at 34% 30%, var(--cor-destaque-claro) 0 14%, var(--cor-destaque) 50%, #2cc472 100%);
-  box-shadow: inset 0 -5px 0 var(--cor-destaque-escuro), 0 6px 18px rgba(0, 0, 0, 0.35);
-  font-size: var(--tipo-24);
-  font-weight: var(--peso-forte);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-}
-
-.numeros .valor.longo { font-size: var(--tipo-21); }
-
-.numeros li:only-child .valor {
-  width: 10rem;
-  height: 10rem;
-  font-size: var(--tipo-60);
-}
-
-.numeros li:only-child .valor.longo { font-size: var(--tipo-48); }
-
-.numeros li:only-child { margin: 0 auto; }
-
-/* Nomes em letra grande, com o traço verde de marca-texto */
-.nomes .vencedores { flex-direction: column; flex-wrap: nowrap; gap: var(--esp-2); }
-
-.nomes .vencedores li {
-  flex-direction: row;
-  align-items: baseline;
-  gap: var(--esp-3);
-}
-
-.nomes .valor {
+.valor {
   min-width: 0;
-  font-size: var(--tipo-36);
-  font-weight: var(--peso-forte);
+  color: var(--cor-destaque);
+  font-family: var(--fonte-titulo);
+  font-size: var(--tipo-24);
+  font-weight: var(--peso-titulo);
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-decoration-color: var(--cor-destaque);
-  text-decoration-thickness: 0.14em;
-  text-underline-offset: 0.12em;
-  text-decoration-skip-ink: none;
+  font-variant-numeric: tabular-nums;
 }
 
-.nomes li:only-child .valor { font-size: var(--tipo-48); }
+/* Um vencedor só: sem chip, em letra grande. */
+.vencedores li:only-child { padding: 0; background: none; }
+.vencedores li:only-child .valor { font-size: var(--tipo-48); line-height: var(--entrelinha-justa); letter-spacing: -0.03em; }
+.numeros li:only-child .valor { font-size: var(--tipo-72); }
 
-.nomes .pos { min-width: var(--esp-6); flex: none; }
+.resultado .aviso {
+  margin: var(--esp-4) 0 0;
+  background: rgba(255, 244, 214, 0.12);
+  color: var(--cor-aviso-fundo);   /* 13,7:1 sobre o palco */
+  box-shadow: inset 0 0 0 1px rgba(255, 244, 214, 0.35);
+}
 
-.resultado .aviso { margin: var(--esp-5) 0 0; }
-
-/* Erro de validação: o palco acende em vermelho claro com a instrução. */
+/* Erro de validação: o cartão acende em vermelho claro com a instrução. */
 .resultado.erro {
   color: var(--cor-erro);
   background: var(--cor-erro-fundo);
@@ -444,8 +475,22 @@ button:disabled:active {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23b42318'/%3E%3Cpath d='M10 5v6' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='14.4' r='1.3' fill='%23fff'/%3E%3C/svg%3E");
 }
 
-@keyframes cair {
-  from { opacity: 0; transform: translateY(-14px) scale(0.85); }
+/* Como funciona: linhas com chip, como as listas das referências */
+.regras ul { list-style: none; margin: var(--esp-3) 0 0; padding: 0; display: grid; gap: var(--esp-3); }
+.regras li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: baseline; gap: var(--esp-3); font-size: var(--tipo-14); line-height: 1.4; }
+.regras .rotulo { color: var(--cor-texto-suave); }
+
+.chip {
+  padding: 2px var(--esp-1);
+  border-radius: 8px;
+  background: var(--cor-fundo);
+  font-weight: var(--peso-forte);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -454,50 +499,63 @@ button:disabled:active {
   .sortear, .modos button, .passo-btn, textarea, input { transition: none; }
 }
 
-/* Desktop: controles à esquerda, palco grande à direita. */
+/* Tela larga: grade bento. */
 @media (min-width: 860px) {
-  :root { scroll-padding-bottom: 0; }
+  :root { scroll-padding-bottom: 0; --vao: var(--esp-4); }
 
   .pagina {
-    display: grid;
-    max-width: 68rem;
-    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-    grid-template-areas: "topo topo" "controles resultado";
-    column-gap: var(--esp-7);
-    align-items: start;
-    padding: var(--esp-8) var(--esp-6);
+    max-width: 76rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "marca resultado"
+      "controles resultado"
+      "controles regras";
+    grid-template-rows: auto 1fr auto;
+    padding: var(--esp-7) var(--esp-6);
   }
 
-  .topo { grid-area: topo; margin-bottom: var(--esp-5); }
+  .marca { grid-area: marca; }
   .controles { grid-area: controles; }
   .resultado { grid-area: resultado; }
+  .regras { grid-area: regras; }
 
-  .topo h1 { font-size: var(--tipo-48); }
-  .sub { font-size: var(--tipo-18); margin-bottom: 0; }
+  .cartao, .resultado { padding: var(--esp-6); }
+  .marca { padding-block: var(--esp-5); }
 
   .acao { position: static; margin: var(--esp-5) 0 0; padding: 0; background: none; }
+  .contagem .aviso { scroll-margin: var(--esp-3); }
 
-  .resultado {
-    position: sticky;
-    top: var(--esp-6);
-    margin: 0;
-    min-height: 26rem;
-    padding: var(--esp-6);
-    border-radius: 32px;
+  .resultado { min-height: 24rem; }
+  .resultado .vazio { min-height: 100%; font-size: var(--tipo-21); }
+  .resultado .vazio::before { top: var(--esp-6); left: var(--esp-6); right: var(--esp-6); }
+
+  .valor { font-size: var(--tipo-36); }
+  .pos { font-size: var(--tipo-18); min-width: 3.25rem; }
+  .vencedores li:only-child .valor { font-size: var(--tipo-72); }
+  .numeros li:only-child .valor { font-size: 7.5rem; }
+  .mensagem-erro { font-size: var(--tipo-21); }
+}
+
+/* Bem largo: três colunas, marca e regras no meio, resultado à direita. */
+@media (min-width: 1180px) {
+  .pagina {
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-areas:
+      "controles marca resultado"
+      "controles regras resultado";
+    grid-template-rows: auto 1fr;
   }
 
-  .resultado .vazio { min-height: 22rem; font-size: var(--tipo-21); }
-  .resultado .vazio::before { top: var(--esp-6); left: var(--esp-6); transform: scale(1.4); transform-origin: top left; }
+  .resultado { min-height: 34rem; }
 
-  .resultado h2 { font-size: var(--tipo-18); margin-bottom: var(--esp-5); }
-  .mensagem-erro { font-size: var(--tipo-21); }
+  .marca {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: var(--esp-4);
+    min-height: 15rem;
+  }
 
-  .numeros .valor { width: 6.5rem; height: 6.5rem; font-size: var(--tipo-36); }
-  .numeros .valor.longo { font-size: var(--tipo-24); }
-  .numeros li:only-child { margin: var(--esp-6) auto; }
-  .numeros li:only-child .valor { width: 15rem; height: 15rem; font-size: var(--tipo-72); }
-  .numeros li:only-child .valor.longo { font-size: var(--tipo-60); }
-
-  .nomes .valor { font-size: var(--tipo-48); }
-  .nomes li:only-child .valor { font-size: var(--tipo-72); line-height: 1.05; }
+  .logo { width: 4.5rem; height: 4.5rem; }
+  .marca h1 { font-size: var(--tipo-48); }
 }

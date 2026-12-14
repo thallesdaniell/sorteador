@@ -59,13 +59,35 @@
     garantirVisivel();
   }
 
-  // Garante o resultado na tela (no celular ele pode ter saído dela).
+  function reduzirMovimento() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // Garante o resultado na tela (no celular ele fica abaixo dos controles).
   function garantirVisivel() {
     var caixa = resultado.getBoundingClientRect();
     if (caixa.top < 0 || caixa.bottom > window.innerHeight) {
-      var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      resultado.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+      resultado.scrollIntoView({ behavior: reduzirMovimento() ? 'auto' : 'smooth', block: 'nearest' });
     }
+  }
+
+  /*
+   * No celular o botão Sortear fica numa barra presa à base da tela. O aviso
+   * de linhas repetidas não pode ficar escondido atrás dela (nem atrás do
+   * teclado virtual): se ficar, a página sobe só o necessário.
+   */
+  function manterAvisoVisivel() {
+    if (avisoLista.hidden) return;
+    var caixa = avisoLista.getBoundingClientRect();
+    var vv = window.visualViewport;
+    var topo = vv ? vv.offsetTop : 0;
+    var base = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    var barra = paineis['aba-lista'].querySelector('.acao');
+    // A barra vem depois do aviso no formulário: o aviso precisa ficar acima dela.
+    if (barra && getComputedStyle(barra).position === 'sticky') base = Math.min(base, barra.getBoundingClientRect().top);
+    var folga = 8;
+    if (caixa.bottom > base - folga) window.scrollBy(0, caixa.bottom - base + folga);
+    else if (caixa.top < topo + folga) window.scrollBy(0, caixa.top - topo - folga);
   }
 
   function mostrarVencedores(itens, tipo, aviso) {
@@ -114,7 +136,9 @@
   function campoDoErro(msg, campos) {
     var M = S.MENSAGENS;
     if (msg === M.listaVazia) return campos.lista;
-    if (msg === M.limiteVazio || msg === M.limiteNaoInteiro || msg === M.limiteForaDaFaixa) return campos.limite;
+    if (campos.limite && msg !== M.qtdVazia && msg !== M.qtdInvalida && msg.indexOf('Você pediu') !== 0) {
+      return campos.limite; // vazio, não inteiro, "0.500" ou fora de 1 a 1000
+    }
     return campos.qtd;
   }
 
@@ -125,6 +149,8 @@
       : (n === 1 ? '1 item' : formatar.format(n) + ' itens') + (a.aviso ? ' diferentes.' : '.');
     avisoLista.textContent = a.aviso ? a.aviso + '.' : '';
     avisoLista.hidden = !a.aviso;
+    // Lê o layout no próximo quadro, sem intercalar com a escrita acima.
+    if (a.aviso && document.activeElement === lista) requestAnimationFrame(manterAvisoVisivel);
   }
 
   function selecionarAba(aba, focar) {
@@ -187,6 +213,13 @@
   });
 
   lista.addEventListener('input', atualizarContagem);
+  lista.addEventListener('focus', function () { requestAnimationFrame(manterAvisoVisivel); });
+  if (window.visualViewport) {
+    // Teclado virtual abrindo ou fechando muda a área visível.
+    window.visualViewport.addEventListener('resize', function () {
+      if (document.activeElement === lista) manterAvisoVisivel();
+    });
+  }
 
   paineis['aba-lista'].addEventListener('submit', function (e) {
     e.preventDefault();
@@ -209,6 +242,14 @@
     mostrarVencedores(r.resultado, 'numeros');
   });
 
-  if (location.hash === '#numeros') selecionarAba(abas[1], false);
+  // O endereço manda na aba: ao abrir e quando só o #hash muda (ex.: alguém
+  // cola .../#numeros na barra com a página aberta, ou usa voltar/avançar).
+  function abaDoEndereco() {
+    var alvo = document.getElementById(S.abaDoHash(location.hash));
+    if (alvo.getAttribute('aria-selected') !== 'true') selecionarAba(alvo, false);
+  }
+  window.addEventListener('hashchange', abaDoEndereco);
+
+  abaDoEndereco();
   atualizarContagem();
 })();

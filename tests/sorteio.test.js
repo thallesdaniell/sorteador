@@ -178,6 +178,28 @@ test('limite: mensagem de não inteiro explica o formato', () => {
   assert.doesNotMatch(erro, /sem vírgula nem letras/);
 });
 
+test('limite: "0.500" é recusado com aviso claro, não vira 500 calado', () => {
+  for (const limite of ['0.500', ' 0.500 ', '0.5', '00.100', '0.000', '-0.500']) {
+    const r = S.sortearNumeros(limite, 1);
+    assert.equal(r.ok, false, limite);
+    assert.equal(r.erro, M.limiteZeroComPonto(limite.trim()), limite);
+  }
+  const erro = S.sortearNumeros('0.500', 1).erro;
+  assert.match(erro, /“0\.500”/, 'repete o que a pessoa escreveu');
+  assert.match(erro, /decimal/);
+  assert.match(erro, /1\.000/, 'explica onde o ponto vale');
+  assert.match(erro, /500/, 'sugere a forma certa');
+  // O ponto de milhar continua aceito.
+  assert.equal(S.sortearNumeros('1.000', 1).total, 1000);
+  assert.equal(S.sortearNumeros('500', 1).total, 500);
+});
+
+test('abaDoHash: #numeros abre a aba de números; o resto, a lista', () => {
+  assert.equal(S.abaDoHash('#numeros'), 'aba-numero');
+  assert.equal(S.abaDoHash('#NUMEROS'), 'aba-numero');
+  for (const h of ['', '#', '#lista', '#outra', null, undefined]) assert.equal(S.abaDoHash(h), 'aba-lista', String(h));
+});
+
 test('erro: limite fora de 1 a 1000', () => {
   for (const limite of [0, -1, '-5', 1001, '1001', 99999]) {
     assert.deepEqual(S.sortearNumeros(limite, 1), { ok: false, erro: M.limiteForaDaFaixa }, String(limite));

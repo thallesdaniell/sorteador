@@ -5,19 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sorteador</title>
   <meta name="description" content="Sorteie nomes de uma lista ou números de 1 até um limite, sem repetir vencedor.">
-  <meta name="theme-color" content="#f6f4fb">
+  <meta name="theme-color" content="#eef6f3">
   <meta name="color-scheme" content="light">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233ddc84'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2324124d'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23002742'/%3E%3Ccircle cx='14' cy='18' r='8' fill='none' stroke='%23cfe8e1' stroke-width='3'/%3E%3Ccircle cx='23' cy='9' r='4.5' fill='%23fd6e6e'/%3E%3C/svg%3E">
+  <link rel="preload" href="fontes/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="pagina">
-    <header class="topo">
-      <h1 translate="no">Sorteador</h1>
-      <p class="sub">Sorteie nomes de uma lista ou números, sem repetir vencedor.</p>
+    <header class="cartao marca">
+      <svg class="logo" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
+        <circle cx="21" cy="27" r="14" fill="none" stroke="currentColor" stroke-width="4.5"/>
+        <circle cx="21" cy="27" r="4" fill="currentColor"/>
+        <circle cx="37.5" cy="10.5" r="7" class="logo-bola"/>
+      </svg>
+      <div class="marca-texto">
+        <h1 translate="no">Sorteador</h1>
+        <p class="sub">Sem repetir vencedor</p>
+      </div>
     </header>
 
-    <div class="controles">
+    <div class="cartao controles">
       <div class="modos" role="tablist" aria-label="O que sortear">
         <button type="button" role="tab" id="aba-lista" aria-controls="painel-lista" aria-selected="true">Lista de nomes</button>
         <button type="button" role="tab" id="aba-numero" aria-controls="painel-numero" aria-selected="false" tabindex="-1">Números</button>
@@ -25,7 +33,7 @@
 
       <form id="painel-lista" class="painel" role="tabpanel" aria-labelledby="aba-lista" novalidate>
         <label for="lista">Itens do sorteio, um por linha</label>
-        <textarea id="lista" name="lista" rows="7" spellcheck="false" autocomplete="off" placeholder="Ex.: Ana&#10;Bruno&#10;Carla…"></textarea>
+        <textarea id="lista" name="lista" rows="6" spellcheck="false" autocomplete="off" placeholder="Ex.: Ana&#10;Bruno&#10;Carla…"></textarea>
         <div class="contagem" id="contagem-lista" aria-live="polite">
           <p id="total-lista">Nenhum item ainda.</p>
           <p class="aviso" id="aviso-lista" hidden></p>
@@ -35,7 +43,7 @@
         <div class="passo">
           <button type="button" class="passo-btn" data-alvo="qtd-lista" data-passo="-1" aria-label="Um vencedor a menos"><span aria-hidden="true">−</span></button>
           <input id="qtd-lista" name="qtd-lista" class="qtd" type="number" inputmode="numeric" autocomplete="off" min="1" max="5" step="1" value="1">
-          <button type="button" class="passo-btn" data-alvo="qtd-lista" data-passo="1" aria-label="Um vencedor a mais"><span aria-hidden="true">+</span></button>
+          <button type="button" class="passo-btn mais" data-alvo="qtd-lista" data-passo="1" aria-label="Um vencedor a mais"><span aria-hidden="true">+</span></button>
         </div>
 
         <div class="acao">
@@ -52,7 +60,7 @@
         <div class="passo">
           <button type="button" class="passo-btn" data-alvo="qtd-numero" data-passo="-1" aria-label="Um número a menos"><span aria-hidden="true">−</span></button>
           <input id="qtd-numero" name="qtd-numero" class="qtd" type="number" inputmode="numeric" autocomplete="off" min="1" max="5" step="1" value="1">
-          <button type="button" class="passo-btn" data-alvo="qtd-numero" data-passo="1" aria-label="Um número a mais"><span aria-hidden="true">+</span></button>
+          <button type="button" class="passo-btn mais" data-alvo="qtd-numero" data-passo="1" aria-label="Um número a mais"><span aria-hidden="true">+</span></button>
         </div>
 
         <div class="acao">
@@ -63,6 +71,15 @@
 
     <section class="resultado" id="resultado" aria-live="polite" aria-atomic="true" aria-label="Resultado">
       <p class="vazio">O resultado aparece aqui.</p>
+    </section>
+
+    <section class="cartao regras" aria-labelledby="regras-titulo">
+      <h2 class="rotulo" id="regras-titulo">Como funciona</h2>
+      <ul>
+        <li><span class="chip">1 a 5</span> vencedores por sorteio, nunca o mesmo duas vezes</li>
+        <li><span class="chip">Ana = ANA</span> linhas repetidas contam uma vez só</li>
+        <li><span class="chip">1.000</span> é o maior número; o ponto de milhar vale</li>
+      </ul>
     </section>
   </main>
 
