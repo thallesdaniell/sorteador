@@ -151,16 +151,32 @@
     });
   });
 
-  // Botões − e + da quantidade (de 1 a 5).
-  Array.prototype.forEach.call(document.querySelectorAll('.passo-btn'), function (btn) {
+  // Botões − e + da quantidade (de 1 a 5). Ficam desabilitados no limite.
+  var botoesPasso = Array.prototype.slice.call(document.querySelectorAll('.passo-btn'));
+
+  function atualizarPassos(campo) {
+    var atual = parseInt(campo.value, 10);
+    botoesPasso.forEach(function (btn) {
+      if (btn.getAttribute('data-alvo') !== campo.id) return;
+      var passo = Number(btn.getAttribute('data-passo'));
+      btn.disabled = Number.isFinite(atual) && (passo < 0 ? atual <= 1 : atual >= 5);
+    });
+  }
+
+  botoesPasso.forEach(function (btn) {
+    var campo = document.getElementById(btn.getAttribute('data-alvo'));
     btn.addEventListener('click', function () {
-      var campo = document.getElementById(btn.getAttribute('data-alvo'));
       var atual = parseInt(campo.value, 10);
       if (!Number.isFinite(atual)) atual = 1;
       var novo = Math.min(5, Math.max(1, atual + Number(btn.getAttribute('data-passo'))));
       campo.value = String(novo);
       limparErro(campo);
+      atualizarPassos(campo);
+      // Se o botão acabou de ficar desabilitado, o foco não se perde.
+      if (btn.disabled) campo.focus();
     });
+    campo.addEventListener('input', function () { atualizarPassos(campo); });
+    atualizarPassos(campo);
   });
 
   // Ao corrigir um campo, a mensagem de erro dele some.

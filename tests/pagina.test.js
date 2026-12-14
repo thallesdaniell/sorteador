@@ -53,3 +53,43 @@ test('página: sem zoom bloqueado, foco visível e movimento reduzido respeitado
   assert.doesNotMatch(css, /transition:\s*all/);
   assert.doesNotMatch(html, /fonts\.googleapis|<link[^>]+font/i, 'sem fonte externa');
 });
+
+// Paleta e escala: variáveis obrigatórias e contraste AA medido a partir do CSS.
+const vars = Object.fromEntries([...css.matchAll(/(--[a-z0-9-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1], m[2]]));
+
+function luminancia(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contraste(a, b) {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+test('estilo: variáveis de cor, tipografia e espaço existem', () => {
+  for (const v of ['--cor-primaria', '--cor-destaque', '--cor-fundo', '--cor-texto', '--cor-erro', '--cor-aviso',
+    '--cor-palco', '--cor-borda']) {
+    assert.ok(vars[v], 'falta ' + v);
+  }
+  for (const v of ['--tipo-14', '--tipo-16', '--tipo-24', '--tipo-48', '--tipo-72', '--esp-1', '--esp-4', '--esp-8', '--fonte']) {
+    assert.match(css, new RegExp(v + ':'), 'falta ' + v);
+  }
+  assert.match(css, /button:disabled/, 'sem estado desabilitado');
+});
+
+test('estilo: contraste AA nos pares de texto e de controle', () => {
+  const pares = [
+    ['--cor-texto', '--cor-fundo', 4.5], ['--cor-texto-suave', '--cor-fundo', 4.5],
+    ['--cor-texto-suave', '--cor-trilho', 4.5], ['--cor-placeholder', '--cor-superficie', 4.5],
+    ['--cor-superficie', '--cor-primaria', 4.5], ['--cor-superficie', '--cor-primaria-hover', 4.5],
+    ['--cor-palco-texto', '--cor-palco', 4.5], ['--cor-palco-suave', '--cor-palco', 4.5],
+    ['--cor-texto', '--cor-destaque', 4.5], ['--cor-destaque', '--cor-palco', 3],
+    ['--cor-erro', '--cor-erro-fundo', 4.5], ['--cor-aviso', '--cor-aviso-fundo', 4.5],
+    ['--cor-borda', '--cor-superficie', 3], ['--cor-primaria', '--cor-fundo', 3]
+  ];
+  for (const [a, b, min] of pares) {
+    const r = contraste(vars[a], vars[b]);
+    assert.ok(r >= min, `${a} sobre ${b}: ${r.toFixed(2)} < ${min}`);
+  }
+});
