@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorteador</title>
+  <meta name="description" content="Sorteie nomes de uma lista ou números de 1 até um limite, sem repetir vencedor.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="pagina">
+    <header class="topo">
+      <h1>Sorteador</h1>
+      <p class="sub">Sorteie nomes de uma lista ou números, sem repetir vencedor.</p>
+    </header>
+
+    <div class="modos" role="tablist" aria-label="O que sortear">
+      <button type="button" role="tab" id="aba-lista" aria-controls="painel-lista" aria-selected="true">Lista de nomes</button>
+      <button type="button" role="tab" id="aba-numero" aria-controls="painel-numero" aria-selected="false" tabindex="-1">Números</button>
+    </div>
+
+    <form id="painel-lista" class="painel" role="tabpanel" aria-labelledby="aba-lista" novalidate>
+      <label for="lista">Itens do sorteio, um por linha</label>
+      <textarea id="lista" rows="7" spellcheck="false" placeholder="Ana&#10;Bruno&#10;Carla"></textarea>
+      <p class="contagem" id="contagem-lista" aria-live="polite">Nenhum item ainda.</p>
+
+      <label for="qtd-lista">Quantos vencedores</label>
+      <input id="qtd-lista" class="qtd" type="number" inputmode="numeric" min="1" max="5" step="1" value="1">
+
+      <button type="submit" class="sortear">Sortear</button>
+    </form>
+
+    <form id="painel-numero" class="painel" role="tabpanel" aria-labelledby="aba-numero" novalidate hidden>
+      <label for="limite">Sortear de 1 até</label>
+      <input id="limite" type="number" inputmode="numeric" min="1" max="1000" step="1" value="100">
+      <p class="dica">Até 1000.</p>
+
+      <label for="qtd-numero">Quantos números</label>
+      <input id="qtd-numero" class="qtd" type="number" inputmode="numeric" min="1" max="5" step="1" value="1">
+
+      <button type="submit" class="sortear">Sortear</button>
+    </form>
+
+    <section class="resultado" id="resultado" aria-live="polite" aria-atomic="true">
+      <p class="vazio">O resultado aparece aqui.</p>
+    </section>
+  </main>
+
+  <script src="sorteio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
