@@ -8,6 +8,9 @@
   --azul-escuro: #1d3aa8;
   --bola: #ffcb3d;
   --bola-sombra: #d99a00;
+  --placeholder: #6b7394; /* 4,66:1 sobre branco: apagado, mas legível */
+  --aviso: #7a4a00;
+  --aviso-fundo: #fff4d6;
   --erro: #b42318;
   --erro-fundo: #fdecea;
   --raio-campo: 10px;
@@ -94,6 +97,13 @@ input {
   width: 100%;
 }
 
+textarea::placeholder,
+input::placeholder {
+  color: var(--placeholder);
+  font-style: italic;
+  opacity: 1; /* Firefox aplica opacidade própria */
+}
+
 textarea { resize: vertical; min-height: 9rem; line-height: 1.45; }
 
 input { max-width: 9rem; font-variant-numeric: tabular-nums; }
@@ -112,6 +122,21 @@ textarea:focus-visible, input:focus-visible { outline: 3px solid rgba(43, 80, 21
   font-size: 0.9375rem;
   color: var(--tinta-suave);
 }
+
+.contagem p { margin: 0; }
+
+.aviso {
+  padding: 0.375rem 0.625rem;
+  border-radius: 8px;
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.contagem .aviso { margin-top: 0.375rem; }
+
+.resultado .aviso { margin: 1rem 0 0; }
 
 .sortear {
   margin-top: 1.25rem;

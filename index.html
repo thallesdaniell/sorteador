@@ -22,8 +22,11 @@
 
     <form id="painel-lista" class="painel" role="tabpanel" aria-labelledby="aba-lista" novalidate>
       <label for="lista">Itens do sorteio, um por linha</label>
-      <textarea id="lista" rows="7" spellcheck="false" placeholder="Ana&#10;Bruno&#10;Carla"></textarea>
-      <p class="contagem" id="contagem-lista" aria-live="polite">Nenhum item ainda.</p>
+      <textarea id="lista" rows="7" spellcheck="false" placeholder="Ex.: Ana&#10;Bruno&#10;Carla"></textarea>
+      <div class="contagem" id="contagem-lista" aria-live="polite">
+        <p id="total-lista">Nenhum item ainda.</p>
+        <p class="aviso" id="aviso-lista" hidden></p>
+      </div>
 
       <label for="qtd-lista">Quantos vencedores</label>
       <input id="qtd-lista" class="qtd" type="number" inputmode="numeric" min="1" max="5" step="1" value="1">
@@ -33,8 +36,8 @@
 
     <form id="painel-numero" class="painel" role="tabpanel" aria-labelledby="aba-numero" novalidate hidden>
       <label for="limite">Sortear de 1 até</label>
-      <input id="limite" type="number" inputmode="numeric" min="1" max="1000" step="1" value="100">
-      <p class="dica">Até 1000.</p>
+      <input id="limite" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="dica-limite" value="100">
+      <p class="dica" id="dica-limite">Até 1000 (pode escrever 1000 ou 1.000).</p>
 
       <label for="qtd-numero">Quantos números</label>
       <input id="qtd-numero" class="qtd" type="number" inputmode="numeric" min="1" max="5" step="1" value="1">

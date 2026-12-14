@@ -27,13 +27,30 @@
   var MENSAGENS = {
     listaVazia: 'A lista está vazia. Escreva ou cole pelo menos um item, um por linha.',
     limiteVazio: 'Informe o número máximo do sorteio (de 1 a 1000).',
-    limiteNaoInteiro: 'O número máximo precisa ser um número inteiro, sem vírgula nem letras.',
+    limiteNaoInteiro: 'O número máximo precisa ser um número inteiro de 1 a 1000, como 100, 1000 ou 1.000. ' +
+      'Valores com casas decimais, como 1.5 ou 10,5, não valem.',
     limiteForaDaFaixa: 'O número máximo precisa estar entre 1 e 1000.',
     qtdVazia: 'Informe quantos sortear (de 1 a 5).',
     qtdInvalida: 'A quantidade precisa ser um número inteiro de 1 a 5.',
-    qtdMaiorQueLista: function (qtd, total) {
+    qtdMaiorQueLista: function (qtd, total, repetidos) {
       return 'Você pediu ' + qtd + ' vencedores, mas a lista tem só ' + total +
-        (total === 1 ? ' item' : ' itens') + '. Diminua a quantidade ou adicione itens.';
+        (total === 1 ? ' item' : ' itens') +
+        (repetidos > 0
+          ? (total === 1 ? ' diferente' : ' diferentes') + ' (as linhas repetidas não contam)'
+          : '') +
+        '. Diminua a quantidade ou adicione itens.';
+    },
+    /*
+     * Aviso de linhas repetidas removidas. `linhas` é quantas linhas saíram;
+     * `nomes` são os itens que tinham repetição, na grafia mantida.
+     */
+    repetidosRemovidos: function (linhas, nomes) {
+      var MOSTRAR = 5;
+      var lista = nomes.slice(0, MOSTRAR).join(', ');
+      if (nomes.length > MOSTRAR) lista += ' e mais ' + (nomes.length - MOSTRAR);
+      return linhas === 1
+        ? '1 linha repetida removida: ' + lista
+        : linhas + ' linhas repetidas removidas: ' + lista;
     },
     qtdMaiorQueIntervalo: function (qtd, limite) {
       return 'Você pediu ' + qtd + ' números, mas de 1 a ' + limite + ' só existe' +
@@ -106,6 +123,51 @@
   }
 
   /*
+   * Chave para comparar itens sem diferenciar maiúsculas de minúsculas:
+   * normaliza acentos para a mesma forma Unicode (NFC) e usa as regras de
+   * caixa do português. "ANA", "ana" e "Ana" viram a mesma chave; "Fábio" e
+   * "Fabio" continuam diferentes.
+   */
+  function chaveDeComparacao(item) {
+    var s = String(item);
+    if (typeof s.normalize === 'function') s = s.normalize('NFC');
+    return s.toLocaleLowerCase('pt-BR');
+  }
+
+  /*
+   * Limpa a lista e remove linhas repetidas (sem diferenciar maiúsculas de
+   * minúsculas), mantendo a grafia e a posição da primeira ocorrência.
+   * Devolve { itens, linhasRepetidas, nomesRepetidos, aviso }; `aviso` é null
+   * quando nada foi removido.
+   */
+  function analisarLista(texto) {
+    var vistos = new Map(); // chave -> { item: grafia mantida, repetido }
+    var itens = [];
+    var linhasRepetidas = 0;
+    var nomesRepetidos = [];
+    limparLista(texto).forEach(function (item) {
+      var chave = chaveDeComparacao(item);
+      var primeiro = vistos.get(chave);
+      if (!primeiro) {
+        vistos.set(chave, { item: item, repetido: false });
+        itens.push(item);
+        return;
+      }
+      linhasRepetidas++;
+      if (!primeiro.repetido) {
+        primeiro.repetido = true;
+        nomesRepetidos.push(primeiro.item);
+      }
+    });
+    return {
+      itens: itens,
+      linhasRepetidas: linhasRepetidas,
+      nomesRepetidos: nomesRepetidos,
+      aviso: linhasRepetidas > 0 ? MENSAGENS.repetidosRemovidos(linhasRepetidas, nomesRepetidos) : null
+    };
+  }
+
+  /*
    * Lê um inteiro vindo de um campo de formulário (string) ou já como número.
    * Devolve { vazio: true }, { invalido: true } ou { valor: n }.
    */
@@ -117,7 +179,11 @@
     }
     var s = String(entrada).trim();
     if (s === '') return { vazio: true };
-    if (!/^[+-]?\d+$/.test(s)) return { invalido: true };
+    // Aceita ponto como separador de milhar ("1.000", "12.345"), só em grupos
+    // de três dígitos. "1.5" e "10.5" são ambíguos (parecem decimais) e
+    // continuam inválidos, assim como vírgula, letras e notação científica.
+    if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    else if (!/^[+-]?\d+$/.test(s)) return { invalido: true };
     var n = Number(s);
     return Number.isSafeInteger(n) ? { valor: n } : { invalido: true };
   }
@@ -136,20 +202,26 @@
   }
 
   /*
-   * Sorteia `quantidade` itens distintos (por posição) de uma lista em texto.
-   * Devolve { ok: true, resultado: [...], total } ou { ok: false, erro }.
-   * Nunca lança erro para entrada do usuário.
+   * Sorteia `quantidade` itens distintos de uma lista em texto. Linhas
+   * repetidas (sem diferenciar maiúsculas) são removidas antes, então um mesmo
+   * nome nunca sai duas vezes.
+   * Devolve { ok: true, resultado: [...], total, aviso } ou { ok: false, erro }.
+   * `total` conta só itens diferentes; `aviso` diz quais linhas repetidas
+   * foram removidas (ou é null). Nunca lança erro para entrada do usuário.
    */
   function sortearDaLista(texto, quantidade, fonte) {
-    var itens = limparLista(texto);
+    var a = analisarLista(texto);
+    var itens = a.itens;
     if (itens.length === 0) return falha(MENSAGENS.listaVazia);
     var q = validarQuantidade(quantidade);
     if (q.erro) return falha(q.erro);
-    if (q.valor > itens.length) return falha(MENSAGENS.qtdMaiorQueLista(q.valor, itens.length));
+    if (q.valor > itens.length) {
+      return falha(MENSAGENS.qtdMaiorQueLista(q.valor, itens.length, a.linhasRepetidas));
+    }
     var escolhidos = sortearIndices(itens.length, q.valor, fonte).map(function (i) {
       return itens[i];
     });
-    return { ok: true, resultado: escolhidos, total: itens.length };
+    return { ok: true, resultado: escolhidos, total: itens.length, aviso: a.aviso };
   }
 
   /*
@@ -179,6 +251,8 @@
     inteiroAleatorio: inteiroAleatorio,
     sortearIndices: sortearIndices,
     limparLista: limparLista,
+    chaveDeComparacao: chaveDeComparacao,
+    analisarLista: analisarLista,
     sortearDaLista: sortearDaLista,
     sortearNumeros: sortearNumeros
   };

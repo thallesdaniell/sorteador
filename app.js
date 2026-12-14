@@ -9,7 +9,8 @@
     'aba-numero': document.getElementById('painel-numero')
   };
   var lista = document.getElementById('lista');
-  var contagem = document.getElementById('contagem-lista');
+  var totalLista = document.getElementById('total-lista');
+  var avisoLista = document.getElementById('aviso-lista');
   var resultado = document.getElementById('resultado');
 
   // Campo numérico com texto que o navegador não entende (ex.: "abc" no
@@ -35,7 +36,7 @@
     if (campo) campo.setAttribute('aria-invalid', 'true');
   }
 
-  function mostrarVencedores(itens, tipo) {
+  function mostrarVencedores(itens, tipo, aviso) {
     resultado.className = 'resultado ok ' + tipo;
     resultado.innerHTML = '';
     var titulo = document.createElement('h2');
@@ -63,6 +64,13 @@
     });
     resultado.appendChild(ol);
 
+    if (aviso) {
+      var nota = document.createElement('p');
+      nota.className = 'aviso';
+      nota.textContent = aviso + '.';
+      resultado.appendChild(nota);
+    }
+
     // Leva o resultado para a tela em celulares, onde ele fica abaixo do botão.
     if (resultado.getBoundingClientRect().bottom > window.innerHeight) {
       var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,8 +92,12 @@
   }
 
   function atualizarContagem() {
-    var n = S.limparLista(lista.value).length;
-    contagem.textContent = n === 0 ? 'Nenhum item ainda.' : n === 1 ? '1 item.' : n + ' itens.';
+    var a = S.analisarLista(lista.value);
+    var n = a.itens.length;
+    totalLista.textContent = n === 0 ? 'Nenhum item ainda.'
+      : (n === 1 ? '1 item' : n + ' itens') + (a.aviso ? ' diferentes.' : '.');
+    avisoLista.textContent = a.aviso ? a.aviso + '.' : '';
+    avisoLista.hidden = !a.aviso;
   }
 
   function selecionarAba(aba, focar) {
@@ -118,7 +130,7 @@
     limparInvalidos(form);
     var r = S.sortearDaLista(lista.value, valorDoCampo(qtd));
     if (!r.ok) return mostrarErro(r.erro, campoDoErro(r.erro, { lista: lista, qtd: qtd }));
-    mostrarVencedores(r.resultado, 'nomes');
+    mostrarVencedores(r.resultado, 'nomes', r.aviso);
   });
 
   paineis['aba-numero'].addEventListener('submit', function (e) {

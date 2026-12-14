@@ -23,6 +23,63 @@ test('limparLista: texto vazio, só espaços ou nulo vira lista vazia', () => {
   assert.deepEqual(S.limparLista(undefined), []);
 });
 
+test('analisarLista: remove repetidos sem diferenciar maiúsculas e mantém a primeira grafia', () => {
+  const a = S.analisarLista('  Ana \nbruno\nANA\nana\nBruno  \nCarla\n');
+  assert.deepEqual(a.itens, ['Ana', 'bruno', 'Carla']);
+  assert.equal(a.linhasRepetidas, 3);
+  assert.deepEqual(a.nomesRepetidos, ['Ana', 'bruno']);
+  assert.equal(a.aviso, '3 linhas repetidas removidas: Ana, bruno');
+});
+
+test('analisarLista: aviso no singular e sem aviso quando não há repetidos', () => {
+  assert.equal(S.analisarLista('Ana\nAna\nBruno').aviso, '1 linha repetida removida: Ana');
+  assert.equal(S.analisarLista('Ana\nAna\nAna').aviso, '2 linhas repetidas removidas: Ana');
+  const sem = S.analisarLista('Ana\nBruno');
+  assert.equal(sem.aviso, null);
+  assert.equal(sem.linhasRepetidas, 0);
+  assert.equal(S.analisarLista('').aviso, null);
+});
+
+test('analisarLista: aviso com muitos nomes repetidos resume o resto', () => {
+  const nomes = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const a = S.analisarLista(nomes.concat(nomes).join('\n'));
+  assert.equal(a.itens.length, 7);
+  assert.equal(a.aviso, '7 linhas repetidas removidas: A, B, C, D, E e mais 2');
+});
+
+test('analisarLista: maiúsculas com acento e formas Unicode diferentes contam como o mesmo item', () => {
+  // "É" composto (U+00C9) e "e" + acento combinante (U+0065 U+0301).
+  const a = S.analisarLista('ÉRICA\n\u0065\u0301rica\nÉrica\nJOÃO\njoão\nFábio\nFabio');
+  assert.deepEqual(a.itens, ['ÉRICA', 'JOÃO', 'Fábio', 'Fabio']);
+  assert.equal(a.linhasRepetidas, 3);
+  assert.equal(S.chaveDeComparacao('ÇÃO'), S.chaveDeComparacao('ção'));
+});
+
+test('sortearDaLista: caso do QA, "Ana", "Ana", "Bruno" com 2 vencedores nunca repete Ana', () => {
+  for (let i = 0; i < 2000; i++) {
+    const r = S.sortearDaLista('Ana\nAna\nBruno', 2);
+    assert.equal(r.ok, true);
+    assert.deepEqual([...r.resultado].sort(), ['Ana', 'Bruno']);
+    assert.equal(r.total, 2);
+    assert.equal(r.aviso, '1 linha repetida removida: Ana');
+  }
+});
+
+test('sortearDaLista: nenhum nome sai duas vezes, mesmo com caixa diferente', () => {
+  const texto = 'Ana\nana\nANA\nBruno\nbruno\nCarla';
+  for (let i = 0; i < 5000; i++) {
+    const r = S.sortearDaLista(texto, 3);
+    assert.equal(r.ok, true);
+    const chaves = r.resultado.map((v) => v.toLocaleLowerCase('pt-BR'));
+    assert.equal(new Set(chaves).size, 3, 'repetido: ' + r.resultado);
+    assert.deepEqual([...r.resultado].sort(), ['Ana', 'Bruno', 'Carla']);
+  }
+});
+
+test('sortearDaLista: sem repetidos, aviso é null', () => {
+  assert.equal(S.sortearDaLista('Ana\nBruno', 1).aviso, null);
+});
+
 test('sortearDaLista: nunca repete vencedor (muitas rodadas)', () => {
   const nomes = ['Ana', 'Bruno', 'Carla', 'Davi', 'Eva', 'Fábio', 'Gil'];
   const texto = nomes.join('\n');
@@ -94,9 +151,31 @@ test('erro: limite vazio', () => {
 });
 
 test('erro: limite não inteiro', () => {
-  for (const limite of ['abc', '10.5', '10,5', '1e3', '5a', 10.5, NaN, Infinity, '0x10']) {
+  for (const limite of ['abc', '10.5', '1.5', '1.50', '1.0000', '10,5', '1,000', '1e3', '5a', '.100', '100.', '1..000', 10.5, NaN, Infinity, '0x10']) {
     assert.deepEqual(S.sortearNumeros(limite, 1), { ok: false, erro: M.limiteNaoInteiro }, String(limite));
   }
+});
+
+test('limite: aceita ponto como separador de milhar', () => {
+  for (const [entrada, valor] of [['1.000', 1000], [' 1.000 ', 1000], ['1000', 1000], ['100', 100]]) {
+    const r = S.sortearNumeros(entrada, 5);
+    assert.equal(r.ok, true, entrada);
+    assert.equal(r.total, valor, entrada);
+    for (const n of r.resultado) assert.ok(n >= 1 && n <= valor);
+  }
+  // Bem formado, mas acima do máximo: erro de faixa, não de formato.
+  assert.deepEqual(S.sortearNumeros('1.001', 1), { ok: false, erro: M.limiteForaDaFaixa });
+  assert.deepEqual(S.sortearNumeros('2.000', 1), { ok: false, erro: M.limiteForaDaFaixa });
+  assert.deepEqual(S.sortearNumeros('1.000.000', 1), { ok: false, erro: M.limiteForaDaFaixa });
+});
+
+test('limite: mensagem de não inteiro explica o formato', () => {
+  const erro = S.sortearNumeros('1.5', 1).erro;
+  assert.equal(erro, M.limiteNaoInteiro);
+  assert.match(erro, /inteiro/);
+  assert.match(erro, /1\.000/);
+  assert.match(erro, /1\.5/);
+  assert.doesNotMatch(erro, /sem vírgula nem letras/);
 });
 
 test('erro: limite fora de 1 a 1000', () => {
@@ -122,6 +201,18 @@ test('erro: mais vencedores que itens na lista', () => {
   assert.equal(r.erro, M.qtdMaiorQueLista(3, 2));
   assert.match(r.erro, /3 vencedores.*só 2 itens/);
   assert.match(S.sortearDaLista('Ana', 2).erro, /só 1 item\./);
+});
+
+test('erro: mais vencedores que itens conta só itens diferentes', () => {
+  const r = S.sortearDaLista('Ana\nAna\nana\nBruno', 3);
+  assert.equal(r.ok, false);
+  assert.equal(r.erro, M.qtdMaiorQueLista(3, 2, 2));
+  assert.match(r.erro, /só 2 itens diferentes/);
+  assert.equal(
+    S.sortearDaLista('Ana\nANA', 2).erro,
+    'Você pediu 2 vencedores, mas a lista tem só 1 item diferente (as linhas repetidas não contam). ' +
+      'Diminua a quantidade ou adicione itens.'
+  );
 });
 
 test('erro: mais números que o intervalo', () => {

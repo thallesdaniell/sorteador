@@ -6,7 +6,9 @@ Site de uma página para sortear nomes de uma lista ou números de 1 até um lim
 - Aleatoriedade com `crypto.getRandomValues`, amostragem sem viés (rejection sampling) e Fisher-Yates parcial, que nunca repete vencedor.
 - A lógica de sorteio e validação fica em `sorteio.js`, um script clássico que roda no navegador (`window.Sorteio`) e no Node (`require`). A interface fica em `app.js`.
 
-Na lista, cada linha é um item: linhas em branco são ignoradas e os espaços nas pontas são removidos. Linhas iguais contam como itens separados (como duas cartelas da mesma pessoa).
+Na lista, cada linha é um item: linhas em branco são ignoradas e os espaços nas pontas são removidos. Linhas repetidas são removidas antes do sorteio, sem diferenciar maiúsculas de minúsculas ("Ana", "ana" e "ANA" contam como um item só), mantendo a grafia da primeira ocorrência. Assim um mesmo nome nunca sai duas vezes. A página avisa quais linhas foram removidas enquanto você digita e junto do resultado, e a contagem de itens e o limite de vencedores usam o total já sem repetidos. Acentos diferenciam itens ("Fábio" e "Fabio" são dois).
+
+No sorteio de números, o máximo aceita ponto como separador de milhar: `1.000` vale como mil. Valores como `1.5` ou `10,5` são recusados com uma mensagem explicando que o número precisa ser inteiro.
 
 Site publicado: https://thallesdaniell.github.io/sorteador/
 
@@ -29,7 +31,7 @@ Precisa de Node 18 ou mais novo. Não há dependências.
 node --test
 ```
 
-Os testes (`tests/sorteio.test.js`) cobrem: sem repetição em muitas rodadas, resultados dentro dos limites, todas as mensagens de erro, limpeza das linhas da lista, o descarte do rejection sampling e testes estatísticos de distribuição (qui-quadrado, com limiar de p < 0,00001).
+Os testes (`tests/sorteio.test.js`) cobrem: sem repetição em muitas rodadas, remoção de linhas repetidas (sem diferenciar maiúsculas) e o aviso correspondente, o máximo com separador de milhar (`1.000`), resultados dentro dos limites, todas as mensagens de erro, limpeza das linhas da lista, o descarte do rejection sampling e testes estatísticos de distribuição (qui-quadrado, com limiar de p < 0,00001).
 
 ## Atualizar o site
 
